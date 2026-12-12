@@ -38,3 +38,64 @@ Test it: pytest tests/test_streamlit.py -k process_files
 # README Step 7 names the two traps. The tests are built around them: choosing a
 # file without clicking must change nothing, and a rerun with the same file still
 # chosen must not count it again.
+
+import streamlit as st
+import json
+
+from packaging_parser import parse_packaging
+
+st.title("Process Package Files")
+
+uploaded_file = st.file_uploader(
+    "Choose a text file:",
+    type=["txt"],
+    key="package_file"
+)
+
+# Initialize session state only once.
+if "files_processed" not in st.session_state:
+    st.session_state.files_processed = 0
+
+if "packages_processed" not in st.session_state:
+    st.session_state.packages_processed = 0
+
+if "history" not in st.session_state:
+    st.session_state.history = []
+
+# Process only when the button is clicked and a file is uploaded.
+if st.button("Process file", key="process") and uploaded_file:
+    text = uploaded_file.getvalue().decode("utf-8")
+    lines = text.splitlines()
+
+    packages = []
+
+    for line in lines:
+        line = line.strip()
+
+        if not line:
+            continue
+
+        package = parse_packaging(line)
+        packages.append(package)
+
+    output_filename = uploaded_file.name.replace(".txt", ".json")
+    output_path = f"data/{output_filename}"
+
+    with open(output_path, "w") as json_file:
+        json.dump(packages, json_file, indent=4)
+
+    summary = f"{len(packages)} packages written to {output_path}"
+
+    st.session_state.files_processed += 1
+    st.session_state.packages_processed += len(packages)
+    st.session_state.history.append(summary)
+
+# Display the running totals.
+col1, col2 = st.columns(2)
+
+col1.metric("Files processed", st.session_state.files_processed)
+col2.metric("Packages processed", st.session_state.packages_processed)
+
+# Display the history of processed files.
+for summary in st.session_state.history:
+    st.info(summary)

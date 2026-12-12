@@ -1,6 +1,15 @@
-Write your reflection here.
+I learned how to build Streamlit applications that process user input and uploaded files while keeping the parsing logic separate from the interface. One important concept was modularity. Instead of rewriting existing packaging logic, I imported functions from `packaging_parser.py`. This reinforced the importance of code reuse and understanding a module by reading its docstrings and examining each function's return value.
 
-See reflection.md for what makes a good reflection — be specific, use the
-terminology from this assignment (rerun, widget, return value, guard, bytes vs.
-text, decode, session state, initialise once, button-triggered, metric), and make
-it actionable.
+I also gained a better understanding of nested data structures, particularly lists of dictionaries. The parser returns a list in which each dictionary represents a packaging level and its corresponding units. Printing each dictionary helped me understand the order: the smallest unit comes first, while the outermost box has a quantity of 1.
+
+One of my biggest challenges was understanding Streamlit reruns and session state. Streamlit reruns the script whenever a user interacts with a widget, meaning ordinary variables can reset. I learned to use `st.session_state` to preserve information such as processing history and cumulative counts. I also learned to initialize these values only once so they are not overwritten during later reruns.
+
+Another important concept was button-triggered processing. The `st.button()` widget returns `True` only during the rerun caused by its click. I guarded the processing block behind this condition to prevent files from being processed repeatedly. I also used `st.metric()` to display cumulative file and package counts.
+
+A specific implementation struggle occurred in `process_files.py`, where incorrect indentation caused part of the history initialization to be nested improperly. This prevented the application from running and reminded me how important indentation is when working with conditional statements. I also learned to distinguish between syntax errors, which prevent code from running, and functional errors, where the code runs but produces an incorrect result.
+
+I also learned more about file processing and JSON serialization. Uploaded files contain bytes rather than ordinary text, so I used `.getvalue()` and UTF-8 decoding before processing their contents. I then used `.splitlines()` and `.strip()` to process lines and skip blank entries, followed by `json.dump()` to save the results.
+
+Finally, I used automated testing with pytest to identify problems in individual parts of the application rather than relying only on whether it appeared to work. Targeted tests helped narrow down errors before running the full test suite.
+
+I still need more practice understanding Streamlit's execution model independently. Next time, I will identify which variables need to persist before writing the code, then test how they behave across multiple reruns and uploads. I will know I understand session state when I can predict which values will persist before running the application.
